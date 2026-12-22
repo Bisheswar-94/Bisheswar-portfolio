@@ -1,14 +1,14 @@
-import { useEffect, useState, type HTMLAttributes, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes, type PointerEvent as ReactPointerEvent } from 'react';
 
 type Project = {
   number: string;
   title: string;
   category: string;
   description: string;
+  details: string[];
   tags: string[];
   href: string;
   image: string;
-  featured?: boolean;
 };
 
 const projects: Project[] = [
@@ -16,53 +16,56 @@ const projects: Project[] = [
     number: '01',
     title: 'Network Vulnerability Scanner',
     category: 'NETWORK SECURITY / PYTHON',
-    description: 'Maps reachable services, inspects banners, and writes clear TXT and JSON findings for review.',
-    tags: ['Python', 'TCP', 'Service discovery'],
+    description: 'A focused scanner for mapping reachable services, inspecting banners, and turning observations into useful findings.',
+    details: ['Discovers exposed ports and common services.', 'Collects banners for manual review.', 'Exports structured TXT and JSON reports.'],
+    tags: ['Python', 'TCP', 'Service discovery', 'JSON'],
     href: 'https://github.com/Bisheswar-94/Python-Network-Vulnerability-Scanner',
     image: '/assets/images/network-hall.webp',
-    featured: true,
   },
   {
     number: '02',
     title: 'ARP Network Mapper',
-    category: 'NETWORK DISCOVERY',
-    description: 'Finds active devices on a local network and maps their IP and MAC addresses.',
-    tags: ['Scapy', 'ARP', 'Python'],
+    category: 'LOCAL NETWORK / SCAPY',
+    description: 'A small discovery tool that helps make the devices on a local network easier to see and understand.',
+    details: ['Discovers active local hosts.', 'Maps IP and MAC address pairs.', 'Built around Scapy and clear terminal output.'],
+    tags: ['Scapy', 'ARP', 'Python', 'LAN'],
     href: 'https://github.com/Bisheswar-94/Python-ARP-Network-Mapper',
     image: '/assets/images/threshold.webp',
   },
   {
     number: '03',
     title: 'HTTP Header Analyzer',
-    category: 'WEB SECURITY',
-    description: 'Reviews response headers and flags protections such as CSP and HSTS when they are missing.',
-    tags: ['HTTP', 'CSP', 'HSTS'],
+    category: 'WEB SECURITY / HTTP',
+    description: 'A quick way to review defensive response headers and spot protections that need attention.',
+    details: ['Checks common response security headers.', 'Highlights missing CSP and HSTS controls.', 'Keeps the findings readable and actionable.'],
+    tags: ['HTTP', 'CSP', 'HSTS', 'Python'],
     href: 'https://github.com/Bisheswar-94/Python-HTTP-Header-Analyzer',
     image: '/assets/images/network-hall.webp',
   },
   {
     number: '04',
     title: 'Advanced Port Scanner',
-    category: 'SECURITY AUTOMATION',
-    description: 'Combines TCP scanning, service detection, and banner collection in a multithreaded workflow.',
-    tags: ['TCP', 'Threads', 'Python'],
+    category: 'SECURITY AUTOMATION / TCP',
+    description: 'A multithreaded workflow for exploring open TCP ports and collecting basic service evidence.',
+    details: ['Scans TCP ports across a target range.', 'Attempts service detection and banner collection.', 'Uses concurrent workers for a faster review loop.'],
+    tags: ['TCP', 'Threads', 'Python', 'Banners'],
     href: 'https://github.com/Bisheswar-94/Python-Advanced-Port-Scanner',
     image: '/assets/images/threshold.webp',
   },
 ];
 
 const skillGroups = [
-  { title: 'Languages & scripting', symbol: '</>', items: ['Python', 'JavaScript', 'HTML', 'CSS', 'SQL'] },
-  { title: 'Networks', symbol: '↗', items: ['TCP/IP', 'DNS', 'Nmap', 'Wireshark', 'Scapy', 'tcpdump'] },
-  { title: 'Security', symbol: '◇', items: ['Web security', 'HTTP & TLS', 'Burp Suite', 'OWASP ZAP', 'Kali Linux'] },
-  { title: 'Systems & workflow', symbol: '⌘', items: ['Linux', 'Git', 'GitHub', 'Docker', 'Automation'] },
+  { title: 'Programming', icon: '⌘', items: ['Python', 'JavaScript', 'HTML', 'CSS', 'SQL'] },
+  { title: 'Network analysis', icon: '⌁', items: ['TCP/IP', 'DNS', 'Nmap', 'Wireshark', 'Scapy', 'tcpdump'] },
+  { title: 'Security testing', icon: '✳', items: ['Web security', 'HTTP & TLS', 'Burp Suite', 'OWASP ZAP', 'Kali Linux'] },
+  { title: 'Systems & tools', icon: '⌘', items: ['Linux', 'Git', 'GitHub', 'Docker', 'Automation'] },
 ];
 
-const navItems = [
-  { label: 'Overview', href: '#overview' },
-  { label: 'Expertise', href: '#expertise' },
-  { label: 'Projects', href: '#work' },
-  { label: 'Journey', href: '#journey' },
+const primaryNav = [
+  { label: 'Home', href: '#home' },
+  { label: 'About', href: '#about' },
+  { label: 'Work', href: '#work' },
+  { label: 'Lab', href: '#expertise' },
 ];
 
 function ArrowIcon({ diagonal = false }: { diagonal?: boolean }) {
@@ -73,35 +76,28 @@ function ArrowIcon({ diagonal = false }: { diagonal?: boolean }) {
   );
 }
 
-function useRevealAndSectionSpy() {
-  const [activeSection, setActiveSection] = useState('#overview');
+function usePortfolioMotion() {
+  const [activeSection, setActiveSection] = useState('#home');
 
   useEffect(() => {
-    const revealTargets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    const revealItems = document.querySelectorAll<HTMLElement>('[data-reveal]');
     document.documentElement.classList.add('js-ready');
-    if (!('IntersectionObserver' in window)) {
-      revealTargets.forEach((element) => element.classList.add('is-visible'));
-      return;
-    }
-    const revealObserver = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          revealObserver.unobserve(entry.target);
-        }
-      }),
-      { threshold: 0.12, rootMargin: '0px 0px -36px 0px' },
-    );
-    revealTargets.forEach((element) => revealObserver.observe(element));
 
-    const sections = document.querySelectorAll<HTMLElement>('main section[id]');
-    const sectionObserver = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -35px 0px' });
+    revealItems.forEach((element) => revealObserver.observe(element));
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) setActiveSection(`#${entry.target.id}`);
-      }),
-      { rootMargin: '-28% 0px -60% 0px' },
-    );
-    sections.forEach((section) => sectionObserver.observe(section));
+      });
+    }, { rootMargin: '-35% 0px -58% 0px' });
+    document.querySelectorAll<HTMLElement>('main section[id]').forEach((section) => sectionObserver.observe(section));
 
     return () => {
       revealObserver.disconnect();
@@ -113,38 +109,39 @@ function useRevealAndSectionSpy() {
   return activeSection;
 }
 
-function SiteHeader({ activeSection }: { activeSection: string }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+function Header({ activeSection }: { activeSection: string }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <header className="site-header">
-      <a className="brand" href="#top" aria-label="Bisheswar Bhattacharjee, back to top">
-        <span className="brand-mark">BB</span>
-        <span className="brand-name">Bisheswar Bhattacharjee</span>
-      </a>
-      <nav className="desktop-nav" aria-label="Main navigation">
-        {navItems.map((item) => (
-          <a key={item.href} href={item.href} aria-current={activeSection === item.href ? 'location' : undefined}>
+      <nav className="nav-pill" aria-label="Main navigation">
+        {primaryNav.map((item) => (
+          <a className={activeSection === item.href ? 'nav-active' : ''} key={item.href} href={item.href} onClick={() => setMoreOpen(false)}>
             {item.label}
           </a>
         ))}
+        <div className="nav-more-wrap">
+          <button type="button" className={moreOpen ? 'nav-active' : ''} aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)}>
+            More <span className="nav-chevron">⌄</span>
+          </button>
+          {moreOpen && (
+            <div className="nav-more-menu">
+              <a href="#journey" onClick={() => setMoreOpen(false)}>Journey</a>
+              <a href="#contact" onClick={() => setMoreOpen(false)}>Contact</a>
+              <a href="https://github.com/Bisheswar-94?tab=repositories" target="_blank" rel="noreferrer" onClick={() => setMoreOpen(false)}>GitHub <ArrowIcon diagonal /></a>
+            </div>
+          )}
+        </div>
       </nav>
-      <a className="header-contact" href="#contact">Let’s talk <ArrowIcon diagonal /></a>
-      <button
-        className="menu-toggle"
-        type="button"
-        aria-expanded={menuOpen}
-        aria-controls="mobile-nav"
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        {menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span>
+      <button className="mobile-menu-button" type="button" aria-expanded={mobileOpen} aria-label="Toggle navigation" onClick={() => setMobileOpen((open) => !open)}>
+        <span>{mobileOpen ? 'Close' : 'Menu'}</span><b>{mobileOpen ? '−' : '+'}</b>
       </button>
-      {menuOpen && (
-        <nav id="mobile-nav" className="mobile-nav" aria-label="Mobile navigation">
-          {navItems.map((item) => (
-            <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
+      {mobileOpen && (
+        <nav className="mobile-nav" aria-label="Mobile navigation">
+          {[...primaryNav, { label: 'Journey', href: '#journey' }, { label: 'Contact', href: '#contact' }].map((item) => (
+            <a href={item.href} key={item.href} onClick={() => setMobileOpen(false)}>{item.label}<ArrowIcon diagonal /></a>
           ))}
-          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
         </nav>
       )}
     </header>
@@ -152,172 +149,210 @@ function SiteHeader({ activeSection }: { activeSection: string }) {
 }
 
 function PointerCard({ children, className = '', ...props }: HTMLAttributes<HTMLDivElement>) {
-  function moveLight(event: ReactPointerEvent<HTMLDivElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--light-x', `${event.clientX - rect.left}px`);
-    event.currentTarget.style.setProperty('--light-y', `${event.clientY - rect.top}px`);
+  function trackPointer(event: ReactPointerEvent<HTMLDivElement>) {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--pointer-x', `${event.clientX - bounds.left}px`);
+    event.currentTarget.style.setProperty('--pointer-y', `${event.clientY - bounds.top}px`);
   }
 
-  return <div {...props} className={`pointer-card ${className}`} onPointerMove={moveLight}>{children}</div>;
+  return <div {...props} className={`pointer-card ${className}`} onPointerMove={trackPointer}>{children}</div>;
 }
 
-function NetworkOrb() {
-  return (
-    <div className="network-orb" aria-hidden="true">
-      <div className="orb-core" />
-      <div className="orb-latitude latitude-one" />
-      <div className="orb-latitude latitude-two" />
-      <div className="orb-latitude latitude-three" />
-      <div className="orb-longitude longitude-one" />
-      <div className="orb-longitude longitude-two" />
-      <i className="orb-node orb-node-one" />
-      <i className="orb-node orb-node-two" />
-      <i className="orb-node orb-node-three" />
-      <i className="orb-node orb-node-four" />
-    </div>
-  );
+function WandCursor() {
+  const cursorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
+    const cursor = cursorRef.current;
+    if (!cursor) return;
+    const move = (event: PointerEvent) => {
+      cursor.style.transform = `translate3d(${event.clientX - 18}px, ${event.clientY - 18}px, 0)`;
+      cursor.classList.add('wand-visible');
+    };
+    const target = (event: PointerEvent) => {
+      const node = event.target instanceof Element ? event.target.closest('a,button,.pointer-card') : null;
+      cursor.classList.toggle('wand-target', Boolean(node));
+    };
+    const hide = () => cursor.classList.remove('wand-visible');
+    window.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerover', target, { passive: true });
+    document.documentElement.addEventListener('pointerleave', hide);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerover', target);
+      document.documentElement.removeEventListener('pointerleave', hide);
+    };
+  }, []);
+
+  return <div ref={cursorRef} className="wand-cursor" aria-hidden="true"><span>✳</span></div>;
 }
 
 function Hero() {
   return (
-    <section className="hero page-width" id="top" aria-labelledby="hero-title">
-      <div className="hero-copy">
-        <p className="eyebrow hero-eyebrow"><span className="live-dot" /> CYBERSECURITY · NETWORKING · CSE</p>
-        <h1 id="hero-title">Curious about<br />how systems <span>break.</span></h1>
+    <section className="hero" id="home" aria-labelledby="hero-title">
+      <div className="hero-horizon" aria-hidden="true" />
+      <div className="hero-content">
+        <a className="hero-announcement" href="#work"><span>NEW</span> Explore my security projects <ArrowIcon diagonal /></a>
+        <h1 id="hero-title">Understand where systems <span>break.</span><em>Build defenses that hold.</em></h1>
         <p className="hero-intro">
-          I’m Bisheswar Bhattacharjee, a CSE student learning to understand networks, find weak spots, and build practical security tools.
+          <span>Hello, I’m Bisheswar Bhattacharjee</span>
+          <span className="hero-avatar"><img src="/assets/images/profile.jpg" alt="" width="58" height="58" /></span>
+          <span>a cybersecurity and networking learner</span>
         </p>
+        <p className="hero-description">I explore network behavior, web security, and practical tools that make systems easier to understand and harder to break.</p>
         <div className="hero-actions">
-          <a className="button button-primary" href="#work">See what I’m building <ArrowIcon diagonal /></a>
-          <a className="button button-secondary" href="/assets/resume/Bisheswar_Bhattacharjee_CV.pdf" download>Résumé <ArrowIcon /></a>
+          <a className="button button-soft" href="#contact">Let’s connect <span className="button-arrow"><ArrowIcon /></span></a>
+          <a className="copy-email" href="mailto:bisheswarbhattacharjee@gmail.com"><span className="copy-glyph">↗</span> Email me</a>
         </div>
-        <div className="hero-note"><span className="note-line" /> Learning through labs, code, and careful testing.</div>
       </div>
-      <PointerCard className="hero-portrait" data-reveal>
-        <div className="portrait-topline"><span>FIELD NOTES / 2026</span><span className="availability"><i /> AVAILABLE TO CONNECT</span></div>
-        <img src="/assets/images/profile.jpg" alt="Portrait of Bisheswar Bhattacharjee" width="700" height="850" fetchPriority="high" />
-        <div className="portrait-caption"><strong>Bisheswar Bhattacharjee</strong><span>Security learner · Network explorer</span></div>
-        <span className="portrait-index">BB / 01</span>
-        <div className="portrait-float float-a">Python + security</div>
-        <div className="portrait-float float-b">Build / test / learn</div>
-      </PointerCard>
+      <div className="hero-scroll-hint"><span /> Scroll to explore</div>
     </section>
   );
 }
 
-function Overview() {
+function RingChain() {
   return (
-    <section className="overview page-width" id="overview" aria-label="Portfolio overview">
-      <PointerCard className="bento-card about-card" data-reveal>
-        <div className="card-heading"><span className="card-index">01 / ABOUT</span><span className="mini-symbol">↗</span></div>
-        <h2>Learn the system.<br /><span>Then secure it.</span></h2>
-        <p>I learn by building small tools, exploring Linux, inspecting network traffic, and documenting what I find. My approach is practical: understand what a system does, look for what can go wrong, and make the evidence useful.</p>
-        <a className="text-link" href="#journey">A little more about me <ArrowIcon diagonal /></a>
-      </PointerCard>
+    <div className="ring-chain" aria-hidden="true">
+      {[-2.5, -1.5, -.5, .5, 1.5, 2.5].map((ring) => <span key={ring} style={{ left: `${50 + ring * 12.5}%` }} />)}
+      <div className="ring-avatar"><img src="/assets/images/profile.jpg" alt="" width="120" height="120" /></div>
+    </div>
+  );
+}
 
-      <PointerCard className="bento-card focus-card" data-reveal>
-        <div className="card-heading"><span className="card-index">02 / CURRENT FOCUS</span><span className="focus-icon">⌁</span></div>
-        <p className="focus-label">Studying the edges</p>
-        <h3>Network defense<br />& web security</h3>
-        <div className="focus-rule"><span /></div>
-        <p className="card-muted">TCP/IP · HTTP · attack surface · mitigation</p>
-      </PointerCard>
+function SkillTicker() {
+  const ticker = ['Python', 'Linux', 'Nmap', 'Wireshark', 'Burp Suite', 'Scapy', 'TCP/IP', 'OWASP ZAP', 'Git'];
+  return (
+    <div className="skill-ticker" aria-label="Python, Linux, Nmap, Wireshark, Burp Suite, Scapy, TCP/IP, OWASP ZAP, Git">
+      <div className="ticker-row ticker-row-one">{[...ticker, ...ticker].map((skill, index) => <span key={`a-${index}`}><b>{index % 3 === 0 ? '⌘' : '◈'}</b>{skill}</span>)}</div>
+      <div className="ticker-row ticker-row-two">{[...ticker.slice(3), ...ticker.slice(3)].map((skill, index) => <span key={`b-${index}`}><b>{index % 2 ? '⌁' : '◇'}</b>{skill}</span>)}</div>
+    </div>
+  );
+}
 
-      <PointerCard className="bento-card globe-card" data-reveal>
-        <div className="card-heading"><span className="card-index">03 / NETWORK VIEW</span><span className="card-muted">LOCAL ↔ GLOBAL</span></div>
-        <NetworkOrb />
-        <div className="globe-caption"><strong>Every packet has a path.</strong><span>Learning to read the signals.</span></div>
-      </PointerCard>
+function NetworkGlobe() {
+  return (
+    <div className="network-globe" aria-hidden="true">
+      <div className="globe-sphere"><span className="globe-lat lat-a" /><span className="globe-lat lat-b" /><span className="globe-lat lat-c" /><span className="globe-lon lon-a" /><span className="globe-lon lon-b" />
+        <i className="globe-pin pin-a" /><i className="globe-pin pin-b" /><i className="globe-pin pin-c" />
+      </div>
+      <svg className="globe-route" viewBox="0 0 260 120"><path d="M12 83 C55 10 112 110 166 53 S233 23 250 48" /></svg>
+      <span className="globe-label label-a">NETWORK</span><span className="globe-label label-b">VISIBILITY</span>
+    </div>
+  );
+}
 
-      <PointerCard className="bento-card toolbox-card" data-reveal>
-        <div className="card-heading"><span className="card-index">04 / TOOLKIT</span><span className="card-muted">IN PRACTICE</span></div>
-        <div className="toolbox-cloud">
-          {['Python', 'Linux', 'Nmap', 'Wireshark', 'Scapy', 'Burp Suite', 'TCP/IP', 'Git'].map((tool, index) => (
-            <span className={`tool-chip tool-chip-${index % 4}`} key={tool}>{tool}</span>
-          ))}
-        </div>
-        <p className="toolbox-note">Tools are useful when you know what question to ask.</p>
-      </PointerCard>
+function ToolNetwork() {
+  return (
+    <div className="tool-network" aria-hidden="true">
+      <svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMid meet"><path d="M180 85 55 35M180 85 75 130M180 85 290 36M180 85 300 130M180 85 178 18M180 85 175 153" /></svg>
+      <span className="hub-node hub-center">BB</span><span className="hub-node hub-nmap">Nmap</span><span className="hub-node hub-scapy">Scapy</span><span className="hub-node hub-burp">Burp</span><span className="hub-node hub-linux">Linux</span><span className="hub-node hub-wire">Wireshark</span><span className="hub-node hub-python">Python</span>
+    </div>
+  );
+}
 
-      <PointerCard className="bento-card status-card" data-reveal>
-        <div className="card-heading"><span className="card-index">05 / PRACTICE STATUS</span><span className="status-emblem">●</span></div>
-        <div className="status-count">04</div>
-        <h3>Security projects</h3>
-        <p className="card-muted">Small, focused builds for learning how systems behave.</p>
-        <a className="text-link" href="#work">Open project log <ArrowIcon diagonal /></a>
-      </PointerCard>
+function Bento() {
+  return (
+    <section className="bento-section page-frame" id="about" aria-label="About and cybersecurity toolkit">
+      <div className="bento-grid">
+        <PointerCard className="bento-card collaborate-card" data-reveal>
+          <div className="ring-visual"><RingChain /></div>
+          <div className="bento-copy bento-copy-center"><p className="eyebrow">LET’S BUILD A STRONGER BASELINE</p><h2>Understand the system.<br /><span>Reduce the risk.</span></h2><p>Clear thinking, careful testing, and security work you can explain.</p></div>
+          <span className="corner-marker marker-top-left" /><span className="corner-marker marker-top-right" /><span className="corner-marker marker-bottom-left" /><span className="corner-marker marker-bottom-right" />
+        </PointerCard>
+
+        <PointerCard className="bento-card stack-card" data-reveal>
+          <p className="eyebrow">CYBERSECURITY TOOLKIT</p><h2>The tools behind<br /><em>the investigation.</em></h2><SkillTicker />
+          <span className="corner-marker marker-top-left" /><span className="corner-marker marker-top-right" /><span className="corner-marker marker-bottom-left" /><span className="corner-marker marker-bottom-right" />
+        </PointerCard>
+
+        <PointerCard className="bento-card practice-card" data-reveal>
+          <p className="eyebrow">WHAT I PRACTICE</p><h3>Learn the signal.<br />Follow the evidence.</h3>
+          <div className="packet-art" aria-hidden="true"><div className="packet-box"><span /><span /><span /><i>PACKET FLOW</i></div><div className="packet-orbit orbit-a" /><div className="packet-orbit orbit-b" /></div>
+          <p className="bento-caption">Observe · test · document</p>
+        </PointerCard>
+
+        <PointerCard className="bento-card globe-card" data-reveal>
+          <p className="eyebrow">NETWORKS HAVE SHAPE</p><h3>From local hosts<br />to the wider edge.</h3><NetworkGlobe /><p className="bento-caption">Trace the path. Understand the exposure.</p>
+        </PointerCard>
+
+        <PointerCard className="bento-card tools-card" data-reveal>
+          <p className="eyebrow">TOOLS I REACH FOR</p><h3>Small tools.<br /><em>Clearer questions.</em></h3><ToolNetwork /><p className="bento-caption">Python · Linux · open-source tooling</p>
+        </PointerCard>
+      </div>
     </section>
   );
 }
 
 function Expertise() {
   return (
-    <section className="expertise page-width section-block" id="expertise" aria-labelledby="expertise-title">
-      <div className="section-head" data-reveal>
-        <div><p className="eyebrow">A PRACTICAL TOOLKIT</p><h2 id="expertise-title">Skills I’m <span>building.</span></h2></div>
-        <p>Hands-on tools and concepts I’m developing through projects, labs, and controlled practice.</p>
-      </div>
-      <div className="skill-grid">
-        {skillGroups.map((group, index) => (
-          <PointerCard className={`skill-card skill-card-${index + 1}`} data-reveal key={group.title}>
-            <div className="skill-card-top"><span className="skill-symbol">{group.symbol}</span><span className="card-index">0{index + 1}</span></div>
-            <h3>{group.title}</h3>
-            <div className="skill-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div>
-          </PointerCard>
-        ))}
+    <section className="expertise-section page-frame" id="expertise" aria-labelledby="expertise-title">
+      <div className="section-heading" data-reveal><p className="eyebrow">MY CURRENT STACK</p><h2 id="expertise-title">Foundations for <em>defense.</em></h2><p>Concepts and tools I’m developing through hands-on projects, labs, and controlled practice.</p></div>
+      <div className="expertise-grid">
+        {skillGroups.map((group, index) => <PointerCard className={`expertise-card expertise-card-${index + 1}`} data-reveal key={group.title}>
+          <div className="expertise-card-top"><span>{group.icon}</span><b>0{index + 1}</b></div><h3>{group.title}</h3><div className="expertise-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div>
+        </PointerCard>)}
       </div>
     </section>
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
-  return (
-    <a className={`project-card${project.featured ? ' project-featured' : ''}`} href={project.href} target="_blank" rel="noreferrer" data-reveal>
-      <div className="project-image" style={{ backgroundImage: `url("${project.image}")` }} />
-      <div className="project-image-shade" />
-      <span className="project-number">{project.number}</span>
-      <div className="project-details">
-        <p className="eyebrow">{project.category}</p>
-        <h3>{project.title}</h3>
-        <p className="project-description">{project.description}</p>
-        <div className="project-tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-        <span className="project-open">View repository <ArrowIcon diagonal /></span>
-      </div>
-    </a>
-  );
-}
+function WorkShowcase() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const bannerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const activeProject = projects[activeIndex];
 
-function Work() {
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const index = bannerRefs.current.indexOf(entry.target as HTMLDivElement);
+        if (index !== -1) setActiveIndex(index);
+      });
+    }, { rootMargin: '-48% 0px -48% 0px', threshold: 0 });
+    bannerRefs.current.forEach((banner) => { if (banner) observer.observe(banner); });
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="work page-width section-block" id="work" aria-labelledby="work-title">
-      <div className="section-head" data-reveal>
-        <div><p className="eyebrow">SELECTED CASEWORK / 04</p><h2 id="work-title">Built to <span>understand.</span></h2></div>
-        <a className="text-link all-work-link" href="https://github.com/Bisheswar-94?tab=repositories" target="_blank" rel="noreferrer">All repositories <ArrowIcon diagonal /></a>
+    <section className="work-section" id="work" aria-labelledby="work-title">
+      <div className="work-intro page-frame" data-reveal><p className="eyebrow">PROJECT NOTES / 04</p><h2 id="work-title">Selected <em>work.</em></h2><p>Tools built to turn curiosity into a repeatable investigation.</p></div>
+      <div className="work-layout page-frame">
+        <div className="work-visual-column">
+          {projects.map((project, index) => <div className="work-project-row" key={project.number}>
+            <div className="work-shot" ref={(node) => { bannerRefs.current[index] = node; }}>
+              <img src={project.image} alt="" loading={index === 0 ? 'eager' : 'lazy'} />
+              <div className="work-shot-shade" />
+              <span className="work-shot-number">{project.number} / {project.category}</span>
+              <span className="work-shot-title">{project.title}</span>
+              <a className="work-shot-link" href={project.href} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} repository`}><ArrowIcon diagonal /></a>
+            </div>
+            <div className="mobile-work-details"><ProjectDetails project={project} /></div>
+          </div>)}
+        </div>
+        <aside className="work-details-sticky" aria-live="polite"><ProjectDetails project={activeProject} /></aside>
       </div>
-      <div className="project-grid">{projects.map((project) => <ProjectCard key={project.number} project={project} />)}</div>
+      <div className="all-projects page-frame"><span className="corner-marker marker-bottom-left" /><span className="corner-marker marker-bottom-right" /><a href="https://github.com/Bisheswar-94?tab=repositories" target="_blank" rel="noreferrer">See all repositories <ArrowIcon diagonal /></a></div>
     </section>
   );
 }
 
-function Journey() {
+function ProjectDetails({ project }: { project: Project }) {
+  return <div className="project-writeup" key={project.number}>
+    <p className="project-number-label">— {project.category}</p><h3>{project.title}</h3><p className="project-summary">{project.description}</p>
+    <ul>{project.details.map((detail) => <li key={detail}><span>✦</span>{detail}</li>)}</ul>
+    <div className="project-tech">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+    <a className="project-repo-link" href={project.href} target="_blank" rel="noreferrer">View repository <ArrowIcon diagonal /></a>
+  </div>;
+}
+
+function FieldNotes() {
   return (
-    <section className="journey page-width section-block" id="journey" aria-labelledby="journey-title">
-      <div className="journey-intro" data-reveal>
-        <p className="eyebrow">THE LONG GAME</p>
-        <h2 id="journey-title">Learning by<br /><span>doing.</span></h2>
-        <p>Building a foundation one project and one lab at a time.</p>
-      </div>
-      <div className="journey-list">
-        <PointerCard className="journey-item" data-reveal>
-          <span className="journey-icon">01</span>
-          <div><p className="card-index">EDUCATION / ONGOING</p><h3>Computer Science & Engineering</h3><p className="card-muted">Developing a foundation in systems, programming, networks, and security.</p></div>
-          <span className="journey-arrow"><ArrowIcon diagonal /></span>
-        </PointerCard>
-        <PointerCard className="journey-item" data-reveal>
-          <span className="journey-icon">02</span>
-          <div><p className="card-index">PROJECT-BASED PRACTICE</p><h3>Independent security & network projects</h3><p className="card-muted">Writing small tools to explore how systems communicate and where they can be strengthened.</p></div>
-          <span className="journey-arrow"><ArrowIcon diagonal /></span>
-        </PointerCard>
+    <section className="field-notes page-frame" id="journey" aria-labelledby="field-notes-title">
+      <div className="field-notes-heading" data-reveal><p className="eyebrow">THE PROCESS BEHIND THE PROJECTS</p><h2 id="field-notes-title">Observe. Explore. <em>Repeat.</em></h2><p>Building a cybersecurity foundation means making time to study how systems work before trying to change them.</p></div>
+      <div className="notes-grid">
+        <PointerCard className="note-card note-card-main" data-reveal><div className="note-art note-art-study"><span className="note-orbit" /><img src="/assets/images/profile.jpg" alt="Bisheswar Bhattacharjee" loading="lazy" /></div><div className="note-copy"><p className="eyebrow">01 / LEARN</p><h3>Computer Science<br />& Engineering</h3><p>Growing my grounding in programming, operating systems, and network fundamentals.</p></div></PointerCard>
+        <PointerCard className="note-card" data-reveal><div className="note-art note-art-network"><img src="/assets/images/network-hall.webp" alt="" loading="lazy" /></div><div className="note-copy"><p className="eyebrow">02 / INSPECT</p><h3>Follow what the system is telling you.</h3><p>Read traffic, map relationships, and build a clear picture before drawing conclusions.</p></div></PointerCard>
+        <PointerCard className="note-card" data-reveal><div className="note-art note-art-threshold"><img src="/assets/images/threshold.webp" alt="" loading="lazy" /></div><div className="note-copy"><p className="eyebrow">03 / BUILD</p><h3>Small experiments.<br />Useful evidence.</h3><p>Turn security concepts into simple tools that can be repeated and reviewed.</p></div></PointerCard>
       </div>
     </section>
   );
@@ -325,44 +360,28 @@ function Journey() {
 
 function Contact() {
   return (
-    <section className="contact page-width" id="contact" aria-labelledby="contact-title" data-reveal>
-      <div className="contact-inner">
-        <p className="eyebrow">07 / OPEN CHANNEL</p>
-        <h2 id="contact-title">Have a system<br />to <span>think through?</span></h2>
-        <p className="contact-copy">I’m open to conversations about cybersecurity, networking, and learning through real projects.</p>
-        <a className="button button-primary" href="mailto:bisheswarbhattacharjee@gmail.com">Start a conversation <ArrowIcon diagonal /></a>
-        <div className="contact-links">
-          <a href="mailto:bisheswarbhattacharjee@gmail.com">Email</a>
-          <a href="https://github.com/Bisheswar-94" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/bisheswar-bhattacharjee-4810a1337/" target="_blank" rel="noreferrer">LinkedIn</a>
-        </div>
-      </div>
+    <section className="contact-section page-frame" id="contact" data-reveal>
+      <div className="contact-panel"><span className="contact-glow" aria-hidden="true" /><p className="eyebrow">07 / OPEN CHANNEL</p><h2>Good questions<br />make <em>stronger systems.</em></h2><p>I’m open to conversations about cybersecurity, networking, and learning through real projects.</p><a className="button button-soft" href="mailto:bisheswarbhattacharjee@gmail.com">Start a conversation <span className="button-arrow"><ArrowIcon diagonal /></span></a></div>
     </section>
   );
 }
 
 export default function App() {
-  const activeSection = useRevealAndSectionSpy();
+  const activeSection = usePortfolioMotion();
 
-  return (
-    <>
-      <a className="skip-link" href="#main">Skip to content</a>
-      <div className="ambient ambient-one" aria-hidden="true" />
-      <div className="ambient ambient-two" aria-hidden="true" />
-      <SiteHeader activeSection={activeSection} />
-      <main id="main">
-        <Hero />
-        <Overview />
-        <Expertise />
-        <Work />
-        <Journey />
-        <Contact />
-      </main>
-      <footer className="site-footer page-width">
-        <a className="brand footer-brand" href="#top"><span className="brand-mark">BB</span><span>Bisheswar Bhattacharjee</span></a>
-        <p>© {new Date().getFullYear()} Bisheswar Bhattacharjee</p>
-        <a className="back-to-top" href="#top">Back to top <ArrowIcon diagonal /></a>
-      </footer>
-    </>
-  );
+  return <>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <div className="page-stripes" aria-hidden="true"><span /><span /></div>
+    <WandCursor />
+    <Header activeSection={activeSection} />
+    <main id="main">
+      <Hero />
+      <Bento />
+      <Expertise />
+      <WorkShowcase />
+      <FieldNotes />
+      <Contact />
+    </main>
+    <footer className="site-footer page-frame"><a href="#home" className="footer-mark">BB</a><p>© {new Date().getFullYear()} Bisheswar Bhattacharjee · Built with curiosity and care.</p><a className="footer-top" href="#home">Back to top <ArrowIcon diagonal /></a></footer>
+  </>;
 }
