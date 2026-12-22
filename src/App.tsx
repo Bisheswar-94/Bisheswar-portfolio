@@ -20,7 +20,7 @@ const projects: Project[] = [
     details: ['Discovers exposed ports and common services.', 'Collects banners for manual review.', 'Exports structured TXT and JSON reports.'],
     tags: ['Python', 'TCP', 'Service discovery', 'JSON'],
     href: 'https://github.com/Bisheswar-94/Python-Network-Vulnerability-Scanner',
-    image: '/assets/images/network-hall.webp',
+    image: '/assets/images/security-code.jpg',
   },
   {
     number: '02',
@@ -30,7 +30,7 @@ const projects: Project[] = [
     details: ['Discovers active local hosts.', 'Maps IP and MAC address pairs.', 'Built around Scapy and clear terminal output.'],
     tags: ['Scapy', 'ARP', 'Python', 'LAN'],
     href: 'https://github.com/Bisheswar-94/Python-ARP-Network-Mapper',
-    image: '/assets/images/threshold.webp',
+    image: '/assets/images/network-switch.jpg',
   },
   {
     number: '03',
@@ -40,7 +40,7 @@ const projects: Project[] = [
     details: ['Checks common response security headers.', 'Highlights missing CSP and HSTS controls.', 'Keeps the findings readable and actionable.'],
     tags: ['HTTP', 'CSP', 'HSTS', 'Python'],
     href: 'https://github.com/Bisheswar-94/Python-HTTP-Header-Analyzer',
-    image: '/assets/images/network-hall.webp',
+    image: '/assets/images/security-code.jpg',
   },
   {
     number: '04',
@@ -50,7 +50,7 @@ const projects: Project[] = [
     details: ['Scans TCP ports across a target range.', 'Attempts service detection and banner collection.', 'Uses concurrent workers for a faster review loop.'],
     tags: ['TCP', 'Threads', 'Python', 'Banners'],
     href: 'https://github.com/Bisheswar-94/Python-Advanced-Port-Scanner',
-    image: '/assets/images/threshold.webp',
+    image: '/assets/images/server-rack.jpg',
   },
 ];
 
@@ -351,8 +351,8 @@ function FieldNotes() {
       <div className="field-notes-heading" data-reveal><p className="eyebrow">THE PROCESS BEHIND THE PROJECTS</p><h2 id="field-notes-title">Observe. Explore. <em>Repeat.</em></h2><p>Building a cybersecurity foundation means making time to study how systems work before trying to change them.</p></div>
       <div className="notes-grid">
         <PointerCard className="note-card note-card-main" data-reveal><div className="note-art note-art-study"><span className="note-orbit" /><img src="/assets/images/profile.jpg" alt="Bisheswar Bhattacharjee" loading="lazy" /></div><div className="note-copy"><p className="eyebrow">01 / LEARN</p><h3>Computer Science<br />& Engineering</h3><p>Growing my grounding in programming, operating systems, and network fundamentals.</p></div></PointerCard>
-        <PointerCard className="note-card" data-reveal><div className="note-art note-art-network"><img src="/assets/images/network-hall.webp" alt="" loading="lazy" /></div><div className="note-copy"><p className="eyebrow">02 / INSPECT</p><h3>Follow what the system is telling you.</h3><p>Read traffic, map relationships, and build a clear picture before drawing conclusions.</p></div></PointerCard>
-        <PointerCard className="note-card" data-reveal><div className="note-art note-art-threshold"><img src="/assets/images/threshold.webp" alt="" loading="lazy" /></div><div className="note-copy"><p className="eyebrow">03 / BUILD</p><h3>Small experiments.<br />Useful evidence.</h3><p>Turn security concepts into simple tools that can be repeated and reviewed.</p></div></PointerCard>
+        <PointerCard className="note-card" data-reveal><div className="note-art note-art-network"><img src="/assets/images/cyber-analyst.jpg" alt="Person working at a computer in a dim room" loading="lazy" /></div><div className="note-copy"><p className="eyebrow">02 / INSPECT</p><h3>Follow what the system is telling you.</h3><p>Read traffic, map relationships, and build a clear picture before drawing conclusions.</p></div></PointerCard>
+        <PointerCard className="note-card" data-reveal><div className="note-art note-art-threshold"><img src="/assets/images/security-code.jpg" alt="Code displayed on a laptop in a dark workspace" loading="lazy" /></div><div className="note-copy"><p className="eyebrow">03 / BUILD</p><h3>Small experiments.<br />Useful evidence.</h3><p>Turn security concepts into simple tools that can be repeated and reviewed.</p></div></PointerCard>
       </div>
     </section>
   );
