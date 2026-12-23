@@ -68,6 +68,14 @@ const primaryNav = [
   { label: 'Lab', href: '#expertise' },
 ];
 
+const certificates = [
+  { title: 'Introduction to Cybersecurity', issuer: 'Cisco Networking Academy', detail: 'Completion certificate · Feb 2025', image: '', file: 'cybersecurity-certificate.pdf' },
+  { title: 'MERN Stack Training', issuer: 'Topstack', detail: 'Professional training · 80 hours', image: '/assets/certificates/topstack-training.jpg', file: '' },
+  { title: 'HACKRIT Participation', issuer: 'DevX 2.0 · GDG On Campus TIU', detail: '24-hour hackathon', image: '/assets/certificates/hackrit-participation.jpg', file: '' },
+  { title: 'Hacktoberfest 2026', issuer: 'Hacktoberfest', detail: 'Open-source contribution', image: '', file: 'hacktoberfest-2026.pdf' },
+  { title: 'Cyber Security and Privacy', issuer: 'NPTEL', detail: '12-week course · 68%', image: '', file: 'noc-2026.pdf' },
+];
+
 function ArrowIcon({ diagonal = false }: { diagonal?: boolean }) {
   return (
     <svg aria-hidden="true" className="arrow-icon" viewBox="0 0 16 16" fill="none">
@@ -155,6 +163,7 @@ function Header({ activeSection }: { activeSection: string }) {
           {moreOpen && (
             <div className="nav-more-menu">
               <a href="#journey" onClick={() => setMoreOpen(false)}>Journey</a>
+              <a href="#certificates" onClick={() => setMoreOpen(false)}>Certificates</a>
               <a href="#contact" onClick={() => setMoreOpen(false)}>Contact</a>
               <a href="https://github.com/Bisheswar-94?tab=repositories" target="_blank" rel="noreferrer" onClick={() => setMoreOpen(false)}>GitHub <ArrowIcon diagonal /></a>
             </div>
@@ -166,7 +175,7 @@ function Header({ activeSection }: { activeSection: string }) {
       </button>
       {mobileOpen && (
         <nav className="mobile-nav" aria-label="Mobile navigation">
-          {[...primaryNav, { label: 'Journey', href: '#journey' }, { label: 'Contact', href: '#contact' }].map((item) => (
+          {[...primaryNav, { label: 'Journey', href: '#journey' }, { label: 'Certificates', href: '#certificates' }, { label: 'Contact', href: '#contact' }].map((item) => (
             <a href={item.href} key={item.href} onClick={() => setMobileOpen(false)}>{item.label}<ArrowIcon diagonal /></a>
           ))}
         </nav>
@@ -455,6 +464,28 @@ function FieldNotes() {
   );
 }
 
+function Certificates() {
+  return (
+    <section className="certificates-section page-frame" id="certificates" aria-labelledby="certificates-title">
+      <div className="field-notes-heading" data-reveal><p className="eyebrow">MILESTONES ALONG THE WAY</p><h2 id="certificates-title">Proof of <em>practice.</em></h2><p>A few things I have learned, built, and taken part in.</p></div>
+      <div className="certificate-gallery" data-reveal>
+        <div className="certificate-rope" aria-hidden="true" />
+        {certificates.map((certificate, index) => {
+          const card = <>
+            <span className="certificate-string" aria-hidden="true" />
+            <span className="certificate-pin" aria-hidden="true" />
+            <div className="certificate-paper">
+              {certificate.image ? <img src={certificate.image} alt={`${certificate.title} certificate`} loading="lazy" /> : <iframe src={`/assets/certificates/${certificate.file}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`} title={`${certificate.title} certificate preview`} loading="lazy" />}
+            </div>
+            <div className="certificate-caption"><span>0{index + 1} / CERTIFICATE</span><h3>{certificate.title}</h3><p>{certificate.issuer} · {certificate.detail}</p></div>
+          </>;
+          return certificate.file ? <a className={`certificate-hanger certificate-hanger-${index + 1}`} key={certificate.title} href={`/assets/certificates/${certificate.file}`} target="_blank" rel="noreferrer" aria-label={`Open ${certificate.title} PDF`}>{card}</a> : <div className={`certificate-hanger certificate-hanger-${index + 1}`} key={certificate.title}>{card}</div>;
+        })}
+      </div>
+    </section>
+  );
+}
+
 function Contact() {
   return (
     <section className="contact-section page-frame" id="contact" data-reveal>
@@ -478,6 +509,7 @@ export default function App() {
       <Expertise />
       <WorkShowcase />
       <FieldNotes />
+      <Certificates />
       <Contact />
     </main>
     <footer className="site-footer page-frame"><a href="#home" className="footer-mark">BB</a><p>© {new Date().getFullYear()} Bisheswar Bhattacharjee · Built with curiosity and care.</p><a className="footer-top" href="#home">Back to top <ArrowIcon diagonal /></a></footer>
