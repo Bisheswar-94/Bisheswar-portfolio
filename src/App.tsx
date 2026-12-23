@@ -99,7 +99,34 @@ function usePortfolioMotion() {
     }, { rootMargin: '-35% 0px -58% 0px' });
     document.querySelectorAll<HTMLElement>('main section[id]').forEach((section) => sectionObserver.observe(section));
 
+    let frame = 0;
+    const pointerMove = (event: PointerEvent) => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        document.documentElement.style.setProperty('--pointer-x', `${event.clientX}px`);
+        document.documentElement.style.setProperty('--pointer-y', `${event.clientY}px`);
+        const target = event.target instanceof Element ? event.target.closest<HTMLElement>('.magnetic-target') : null;
+        if (target) {
+          const bounds = target.getBoundingClientRect();
+          target.style.setProperty('--magnetic-x', `${(event.clientX - bounds.left - bounds.width / 2) * 0.16}px`);
+          target.style.setProperty('--magnetic-y', `${(event.clientY - bounds.top - bounds.height / 2) * 0.2}px`);
+        }
+      });
+    };
+    const pointerOut = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target.closest<HTMLElement>('.magnetic-target') : null;
+      if (target && !target.contains(event.relatedTarget as Node | null)) {
+        target.style.setProperty('--magnetic-x', '0px');
+        target.style.setProperty('--magnetic-y', '0px');
+      }
+    };
+    window.addEventListener('pointermove', pointerMove, { passive: true });
+    window.addEventListener('pointerout', pointerOut, { passive: true });
+
     return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('pointermove', pointerMove);
+      window.removeEventListener('pointerout', pointerOut);
       revealObserver.disconnect();
       sectionObserver.disconnect();
       document.documentElement.classList.remove('js-ready');
@@ -187,12 +214,82 @@ function WandCursor() {
   return <div ref={cursorRef} className="wand-cursor" aria-hidden="true"><span>✳</span></div>;
 }
 
+function SoundEffects() {
+  const [enabled, setEnabled] = useState(true);
+  const enabledRef = useRef(true);
+  const audioRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    const playTone = (frequency: number, duration: number, volume: number, type: OscillatorType = 'sine') => {
+      if (!enabledRef.current) return;
+      if (!audioRef.current) audioRef.current = new AudioContext();
+      const audio = audioRef.current;
+      if (audio.state === 'suspended') void audio.resume();
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      const start = audio.currentTime;
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(55, frequency * 0.72), start + duration);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.02);
+    };
+
+    const onClick = (event: MouseEvent) => {
+      if (!enabledRef.current || !(event.target instanceof Element) || event.target.closest('[data-sound-toggle]')) return;
+      const interactive = event.target.closest('a, button, [role="button"]');
+      if (interactive) playTone(interactive.matches('.button, .hero-announcement') ? 620 : 480, 0.075, 0.028);
+    };
+
+    let distance = 0;
+    let lastY = window.scrollY;
+    let lastDirection = 1;
+    let lastTick = 0;
+    const onScroll = () => {
+      if (!enabledRef.current) { lastY = window.scrollY; return; }
+      const y = window.scrollY;
+      const delta = y - lastY;
+      lastDirection = delta >= 0 ? 1 : -1;
+      distance += Math.abs(delta);
+      lastY = y;
+      const now = performance.now();
+      if (distance >= 135 && now - lastTick > 145) {
+        playTone(lastDirection > 0 ? 210 : 270, 0.11, 0.012, 'triangle');
+        distance = 0;
+        lastTick = now;
+      }
+    };
+    document.addEventListener('click', onClick);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      document.removeEventListener('click', onClick);
+      window.removeEventListener('scroll', onScroll);
+      void audioRef.current?.close();
+      audioRef.current = null;
+    };
+  }, []);
+
+  function toggleSound() {
+    enabledRef.current = !enabledRef.current;
+    setEnabled(enabledRef.current);
+  }
+
+  return <button className={`sound-control ${enabled ? 'sound-enabled' : ''}`} type="button" data-sound-toggle aria-pressed={enabled} onClick={toggleSound}>
+    <span className="sound-indicator" aria-hidden="true">{enabled ? '♪' : '×'}</span>{enabled ? 'Sound on' : 'Sound off'}
+  </button>;
+}
+
 function Hero() {
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="hero-horizon" aria-hidden="true" />
       <div className="hero-content">
-        <a className="hero-announcement" href="#work"><span>NEW</span> Explore my security projects <ArrowIcon diagonal /></a>
+        <a className="hero-announcement magnetic-target" href="#work"><span>NEW</span> Explore my security projects <ArrowIcon diagonal /></a>
         <h1 id="hero-title">Understand where systems <span>break.</span><em>Build defenses that hold.</em></h1>
         <p className="hero-intro">
           <span>Hello, I’m Bisheswar Bhattacharjee</span>
@@ -201,7 +298,7 @@ function Hero() {
         </p>
         <p className="hero-description">I explore network behavior, web security, and practical tools that make systems easier to understand and harder to break.</p>
         <div className="hero-actions">
-          <a className="button button-soft" href="#contact">Let’s connect <span className="button-arrow"><ArrowIcon /></span></a>
+          <a className="button button-soft magnetic-target" href="#contact">Let’s connect <span className="button-arrow"><ArrowIcon /></span></a>
           <a className="copy-email" href="mailto:bisheswarbhattacharjee@gmail.com"><span className="copy-glyph">↗</span> Email me</a>
         </div>
       </div>
@@ -324,7 +421,7 @@ function WorkShowcase() {
               <div className="work-shot-shade" />
               <span className="work-shot-number">{project.number} / {project.category}</span>
               <span className="work-shot-title">{project.title}</span>
-              <a className="work-shot-link" href={project.href} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} repository`}><ArrowIcon diagonal /></a>
+              <a className="work-shot-link magnetic-target" href={project.href} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} repository`}><ArrowIcon diagonal /></a>
             </div>
             <div className="mobile-work-details"><ProjectDetails project={project} /></div>
           </div>)}
@@ -361,7 +458,7 @@ function FieldNotes() {
 function Contact() {
   return (
     <section className="contact-section page-frame" id="contact" data-reveal>
-      <div className="contact-panel"><span className="contact-glow" aria-hidden="true" /><p className="eyebrow">07 / OPEN CHANNEL</p><h2>Good questions<br />make <em>stronger systems.</em></h2><p>I’m open to conversations about cybersecurity, networking, and learning through real projects.</p><a className="button button-soft" href="mailto:bisheswarbhattacharjee@gmail.com">Start a conversation <span className="button-arrow"><ArrowIcon diagonal /></span></a></div>
+      <div className="contact-panel"><span className="contact-glow" aria-hidden="true" /><p className="eyebrow">07 / OPEN CHANNEL</p><h2>Good questions<br />make <em>stronger systems.</em></h2><p>I’m open to conversations about cybersecurity, networking, and learning through real projects.</p><a className="button button-soft magnetic-target" href="mailto:bisheswarbhattacharjee@gmail.com">Start a conversation <span className="button-arrow"><ArrowIcon diagonal /></span></a></div>
     </section>
   );
 }
@@ -373,6 +470,7 @@ export default function App() {
     <a className="skip-link" href="#main">Skip to content</a>
     <div className="page-stripes" aria-hidden="true"><span /><span /></div>
     <WandCursor />
+    <SoundEffects />
     <Header activeSection={activeSection} />
     <main id="main">
       <Hero />
